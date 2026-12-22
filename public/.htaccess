@@ -1,0 +1,18 @@
+# EnterpriseHub — Apache configuration for the public web root
+Options -Indexes -MultiViews
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # block hidden files (.htaccess, .git …)
+    RewriteRule (^|/)\. - [F,L]
+
+    # serve existing assets directly, route everything else to the front controller
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^ index.php [QSA,L]
+</IfModule>
+
+<IfModule mod_headers.c>
+    Header always unset X-Powered-By
+</IfModule>

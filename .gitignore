@@ -1,0 +1,9 @@
+app/Config/database.local.php
+storage/
+app/Config/database.mysql.local.php
+
+# local / generated
+*.log
+.env
+mongodb/security/*.key
+keyfile

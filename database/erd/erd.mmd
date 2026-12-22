@@ -1,0 +1,493 @@
+erDiagram
+    %% ============ PLATFORM ============
+    subscription_plans ||--o{ tenant_subscriptions : "subscribed via"
+    tenants ||--o{ tenant_subscriptions : has
+    tenants ||--|| tenant_settings : "configured by"
+    platform_admins |o--o{ tenants : approves
+    platform_admins ||--o{ backup_logs : runs
+
+    %% ============ IDENTITY ============
+    tenants ||--o{ users : employs
+    tenants ||--o{ roles : defines
+    roles ||--o{ role_permissions : grants
+    permissions ||--o{ role_permissions : "granted in"
+    users ||--o{ user_roles : holds
+    roles ||--o{ user_roles : "assigned in"
+    users ||--o{ password_resets : requests
+    users ||--o{ notifications : receives
+    employees |o--o| users : "logs in as"
+
+    %% ============ HR ============
+    tenants ||--o{ departments : has
+    tenants ||--o{ designations : has
+    departments |o--o{ employees : contains
+    designations |o--o{ employees : titles
+    employees |o--o{ employees : manages
+    employees |o--o{ departments : "heads"
+    employees ||--o{ employee_salary_history : "salary changes"
+    employees ||--o{ attendance : records
+    employees ||--o{ leave_allocations : entitled
+    leave_types ||--o{ leave_allocations : "allocated as"
+    employees ||--o{ leave_requests : submits
+    leave_types ||--o{ leave_requests : "of type"
+    users |o--o{ leave_requests : reviews
+    payroll_runs ||--o{ payslips : contains
+    employees ||--o{ payslips : "paid by"
+    employees ||--o{ performance_reviews : "reviewed in"
+    users ||--o{ performance_reviews : writes
+
+    %% ============ INVENTORY ============
+    product_categories |o--o{ product_categories : "parent of"
+    product_categories ||--o{ products : groups
+    products ||--o{ stock_levels : "stocked as"
+    warehouses ||--o{ stock_levels : holds
+    products ||--o{ stock_movements : moves
+    warehouses ||--o{ stock_movements : "moves in"
+    warehouses ||--o{ stock_transfers : "source of"
+    warehouses ||--o{ stock_transfers : "destination of"
+    stock_transfers ||--|{ stock_transfer_items : contains
+    products ||--o{ stock_transfer_items : "transferred as"
+    products ||--o{ stock_adjustments : "adjusted in"
+    warehouses ||--o{ stock_adjustments : "adjusted at"
+    employees |o--o{ warehouses : manages
+
+    %% ============ SALES ============
+    customers ||--o{ sales_orders : places
+    warehouses ||--o{ sales_orders : fulfils
+    sales_orders ||--|{ sales_order_items : contains
+    products ||--o{ sales_order_items : "sold as"
+    sales_orders ||--o| invoices : "billed by"
+    invoices ||--o{ customer_payments : "settled by"
+
+    %% ============ PROCUREMENT ============
+    suppliers ||--o{ purchase_orders : receives
+    users ||--o{ purchase_requests : raises
+    departments |o--o{ purchase_requests : "requested for"
+    purchase_requests ||--|{ purchase_request_items : contains
+    products ||--o{ purchase_request_items : "requested as"
+    purchase_requests |o--o{ purchase_orders : "fulfilled by"
+    warehouses ||--o{ purchase_orders : "delivered to"
+    purchase_orders ||--|{ purchase_order_items : contains
+    products ||--o{ purchase_order_items : "ordered as"
+    purchase_orders ||--o{ goods_receipts : "received via"
+    goods_receipts ||--|{ goods_receipt_items : contains
+    purchase_order_items ||--o{ goods_receipt_items : "received as"
+    purchase_orders ||--o{ supplier_invoices : "billed by"
+    supplier_invoices ||--o{ supplier_payments : "settled by"
+
+    %% ============ FINANCE ============
+    accounts |o--o{ accounts : "parent of"
+    journal_entries ||--|{ journal_lines : contains
+    accounts ||--o{ journal_lines : "posted to"
+    journal_entries |o--o| journal_entries : reverses
+    accounts ||--o{ financial_transactions : "categorises"
+    journal_entries |o--o| financial_transactions : records
+    journal_entries |o--o| invoices : records
+    journal_entries |o--o| customer_payments : records
+    journal_entries |o--o| goods_receipts : records
+    journal_entries |o--o| supplier_invoices : records
+    journal_entries |o--o| supplier_payments : records
+    journal_entries |o--o| stock_adjustments : records
+    journal_entries |o--o| payroll_runs : records
+    accounts ||--o{ customer_payments : "deposited to"
+    accounts ||--o{ supplier_payments : "paid from"
+
+    %% ============ ATTRIBUTES (keys and principal columns) ============
+    subscription_plans {
+        int id PK
+        varchar code UK
+        decimal price_monthly
+        int max_users
+        int max_employees
+        int max_warehouses
+    }
+    tenants {
+        int id PK
+        varchar slug UK
+        varchar name
+        enum status
+        int approved_by FK
+    }
+    tenant_subscriptions {
+        int id PK
+        int tenant_id FK
+        int plan_id FK
+        date start_date
+        date end_date
+        enum status
+        tinyint active_flag "UQ(tenant_id, active_flag)"
+    }
+    tenant_settings {
+        int tenant_id PK, FK
+        char currency_code
+        decimal sales_tax_rate
+        decimal payroll_tax_rate
+        tinyint working_days_per_month
+    }
+    platform_admins {
+        int id PK
+        varchar email UK
+        varchar password_hash
+    }
+    users {
+        int id PK
+        int tenant_id FK
+        int employee_id FK "UQ(tenant_id, employee_id)"
+        varchar email "UQ(tenant_id, email)"
+        varchar password_hash
+        tinyint is_owner
+        enum status
+    }
+    roles {
+        int id PK
+        int tenant_id FK
+        varchar name "UQ(tenant_id, name)"
+        tinyint is_system
+    }
+    permissions {
+        int id PK
+        varchar code UK
+        varchar module
+    }
+    role_permissions {
+        int role_id PK, FK
+        int permission_id PK, FK
+    }
+    user_roles {
+        int tenant_id PK, FK
+        int user_id PK, FK
+        int role_id PK, FK
+    }
+    password_resets {
+        int id PK
+        int tenant_id FK
+        int user_id FK
+        char token_hash UK
+        datetime expires_at
+    }
+    login_attempts {
+        bigint id PK
+        varchar email
+        varchar ip_address
+        tinyint success
+    }
+    notifications {
+        int id PK
+        int tenant_id FK
+        int user_id FK
+        varchar type
+        tinyint is_read
+    }
+    activity_logs {
+        bigint id PK
+        int tenant_id
+        enum actor_type
+        varchar action
+    }
+    audit_logs {
+        bigint id PK
+        int tenant_id
+        varchar table_name
+        int record_id
+        enum action
+        json old_values
+        json new_values
+    }
+    backup_logs {
+        int id PK
+        int admin_id FK
+        enum scope
+        varchar file_name
+    }
+    departments {
+        int id PK
+        int tenant_id FK
+        varchar code "UQ(tenant_id, code)"
+        varchar name
+        int manager_employee_id FK
+    }
+    designations {
+        int id PK
+        int tenant_id FK
+        varchar title "UQ(tenant_id, title)"
+    }
+    employees {
+        int id PK
+        int tenant_id FK
+        varchar employee_code "UQ(tenant_id, employee_code)"
+        int department_id FK
+        int designation_id FK
+        int manager_id FK
+        date hire_date
+        decimal basic_salary
+        enum status
+    }
+    employee_salary_history {
+        int id PK
+        int tenant_id FK
+        int employee_id FK
+        decimal old_basic_salary
+        decimal new_basic_salary
+        datetime changed_at
+    }
+    attendance {
+        int id PK
+        int tenant_id FK
+        int employee_id FK
+        date attendance_date "UQ(tenant, employee, date)"
+        enum status
+        int worked_minutes "generated"
+    }
+    leave_types {
+        int id PK
+        int tenant_id FK
+        varchar name
+        tinyint is_paid
+    }
+    leave_allocations {
+        int id PK
+        int tenant_id FK
+        int employee_id FK
+        int leave_type_id FK
+        smallint year
+        decimal allocated_days
+    }
+    leave_requests {
+        int id PK
+        int tenant_id FK
+        int employee_id FK
+        int leave_type_id FK
+        date start_date
+        date end_date
+        enum status
+        int reviewed_by FK
+    }
+    payroll_runs {
+        int id PK
+        int tenant_id FK
+        smallint period_year "UQ(tenant, year, month)"
+        tinyint period_month
+        enum status
+        int journal_entry_id FK
+    }
+    payslips {
+        int id PK
+        int tenant_id FK
+        int payroll_run_id FK
+        int employee_id FK
+        decimal gross_pay "generated"
+        decimal net_pay "generated"
+    }
+    performance_reviews {
+        int id PK
+        int tenant_id FK
+        int employee_id FK
+        int reviewer_id FK
+        tinyint rating "CHECK 1-5"
+    }
+    product_categories {
+        int id PK
+        int tenant_id FK
+        int parent_id FK
+        varchar name
+    }
+    products {
+        int id PK
+        int tenant_id FK
+        int category_id FK
+        varchar sku "UQ(tenant_id, sku)"
+        decimal cost_price "moving average"
+        decimal sale_price
+        decimal reorder_level
+    }
+    warehouses {
+        int id PK
+        int tenant_id FK
+        varchar code "UQ(tenant_id, code)"
+        int manager_employee_id FK
+    }
+    stock_levels {
+        int id PK
+        int tenant_id FK
+        int product_id FK "UQ(tenant, product, warehouse)"
+        int warehouse_id FK
+        decimal quantity "CHECK >= 0"
+    }
+    stock_movements {
+        bigint id PK
+        int tenant_id FK
+        int product_id FK
+        int warehouse_id FK
+        enum movement_type
+        decimal quantity
+        decimal quantity_change "generated"
+        varchar reference_type
+        int reference_id
+    }
+    stock_transfers {
+        int id PK
+        int tenant_id FK
+        int from_warehouse_id FK
+        int to_warehouse_id FK "CHECK from <> to"
+        enum status
+    }
+    stock_transfer_items {
+        int id PK
+        int tenant_id FK
+        int stock_transfer_id FK
+        int product_id FK
+        decimal quantity
+    }
+    stock_adjustments {
+        int id PK
+        int tenant_id FK
+        int warehouse_id FK
+        int product_id FK
+        enum adjustment_type
+        enum reason
+        int journal_entry_id FK
+    }
+    customers {
+        int id PK
+        int tenant_id FK
+        varchar customer_code "UQ(tenant_id, customer_code)"
+        varchar name
+        decimal credit_limit
+    }
+    sales_orders {
+        int id PK
+        int tenant_id FK
+        varchar order_no "UQ(tenant_id, order_no)"
+        int customer_id FK
+        int warehouse_id FK
+        date order_date
+        enum status
+    }
+    sales_order_items {
+        int id PK
+        int tenant_id FK
+        int sales_order_id FK
+        int product_id FK
+        decimal quantity
+        decimal unit_price
+        decimal line_total "generated"
+    }
+    invoices {
+        int id PK
+        int tenant_id FK
+        varchar invoice_no "UQ(tenant_id, invoice_no)"
+        int sales_order_id FK "UQ(tenant_id, sales_order_id)"
+        decimal subtotal
+        decimal tax_amount
+        decimal total_amount "generated"
+        int journal_entry_id FK
+    }
+    customer_payments {
+        int id PK
+        int tenant_id FK
+        int invoice_id FK
+        decimal amount
+        int deposit_account_id FK
+        int journal_entry_id FK
+    }
+    suppliers {
+        int id PK
+        int tenant_id FK
+        varchar supplier_code "UQ(tenant_id, supplier_code)"
+        varchar name
+    }
+    purchase_requests {
+        int id PK
+        int tenant_id FK
+        int requested_by FK
+        int department_id FK
+        enum status
+    }
+    purchase_request_items {
+        int id PK
+        int tenant_id FK
+        int purchase_request_id FK
+        int product_id FK
+        decimal quantity
+    }
+    purchase_orders {
+        int id PK
+        int tenant_id FK
+        varchar po_no "UQ(tenant_id, po_no)"
+        int supplier_id FK
+        int purchase_request_id FK
+        int warehouse_id FK
+        enum status
+    }
+    purchase_order_items {
+        int id PK
+        int tenant_id FK
+        int purchase_order_id FK
+        int product_id FK
+        decimal quantity_ordered
+        decimal unit_cost
+    }
+    goods_receipts {
+        int id PK
+        int tenant_id FK
+        int purchase_order_id FK
+        date received_date
+        int journal_entry_id FK
+    }
+    goods_receipt_items {
+        int id PK
+        int tenant_id FK
+        int goods_receipt_id FK
+        int purchase_order_item_id FK
+        decimal quantity_received
+    }
+    supplier_invoices {
+        int id PK
+        int tenant_id FK
+        int purchase_order_id FK
+        varchar invoice_number
+        decimal total_amount "generated"
+        int journal_entry_id FK
+    }
+    supplier_payments {
+        int id PK
+        int tenant_id FK
+        int supplier_invoice_id FK
+        decimal amount
+        int paid_from_account_id FK
+        int journal_entry_id FK
+    }
+    accounts {
+        int id PK
+        int tenant_id FK
+        varchar code "UQ(tenant_id, code)"
+        enum account_type
+        int parent_id FK
+        varchar system_key "UQ(tenant_id, system_key)"
+    }
+    journal_entries {
+        int id PK
+        int tenant_id FK
+        varchar entry_no "UQ(tenant_id, entry_no)"
+        date entry_date
+        enum source_type
+        enum status
+        int reversed_entry_id FK
+    }
+    journal_lines {
+        bigint id PK
+        int tenant_id FK
+        int journal_entry_id FK
+        int account_id FK
+        decimal debit "CHECK one side only"
+        decimal credit
+    }
+    financial_transactions {
+        int id PK
+        int tenant_id FK
+        enum txn_type
+        int category_account_id FK
+        int payment_account_id FK
+        decimal amount
+        int journal_entry_id FK
+    }
