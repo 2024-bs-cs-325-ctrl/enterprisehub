@@ -9,7 +9,7 @@
 | # | Time | Show | Say / point out |
 |---|---|---|---|
 | 1 | 1 min | `docs/FINAL-REPORT.md` §1–2 | The problem, the multi-tenant model, 34 collections and 5 views |
-| 2 | 2 min | `/platform/login`: admin@enterprisehub.local / Admin@12345. Companies list, then approve **Karachi Foods** | Platform level; approval provisions roles, the chart of accounts and counters in a single transaction |
+| 2 | 2 min | `/platform/login`: admin@enterprisehub.local / Admin@12345. Companies list, then approve **Karachi Foods** | Registration already created the company (roles, chart of accounts, a department and a warehouse) as *pending*; approval is one conditional update (`status: pending` to `active`), so two admins cannot both act on it. The owner is notified and can now sign in |
 | 3 | 1 min | Log in as `nimbus` / admin@nimbus.test / Demo@12345 to see the dashboard | KPIs and charts come from one `$facet` aggregation; widgets depend on permissions |
 | 4 | 3 min | **Sales:** create an order for 2 products, then Confirm, then open the order (invoice tab), then Record payment, then Print | Confirm is one transaction: the credit limit is checked, stock is issued with the conditional `$elemMatch` decrement, a journal is posted, and the invoice is embedded |
 | 5 | 1 min | **Inventory:** that product's stock card, then Valuation | The movement ledger and the moving-average cost; valuation equals the Inventory GL account |
