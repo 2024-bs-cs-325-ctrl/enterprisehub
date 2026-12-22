@@ -47,8 +47,11 @@ replication:
     }
 }
 & $mongosh "mongodb://127.0.0.1:27017" --quiet --eval @'
-try { const s = rs.status(); print('replica set', s.set, 'is up:', s.members[0].stateStr); }
-catch (e) {
+// hello needs no login, so this also works once access control (keyFile) is on
+let h = db.hello();
+for (let i = 0; i < 40 && h.setName && !h.isWritablePrimary; i++) { sleep(250); h = db.hello(); }
+if (h.setName) { print('replica set', h.setName, 'is up; primary =', h.isWritablePrimary); }
+else {
   rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: '127.0.0.1:27017' }] });
   for (let i = 0; i < 40 && !db.hello().isWritablePrimary; i++) sleep(250);
   print('replica set rs0 initiated; primary =', db.hello().isWritablePrimary);

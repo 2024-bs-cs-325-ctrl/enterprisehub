@@ -55,18 +55,17 @@ The credit-limit check, the stock decrement per line, the stock-movement documen
 - the app user has a custom role, `ehApp`, with CRUD on `enterprisehub` only (no drop, no collMod, no createIndex, no user admin)
 - a separate backup user
 - `bindIp` 127.0.0.1
-- verified 20/20
+- verified 21/21, and the development server runs with it
 
 **What are the weaknesses?**
 - Referential integrity is in application code rather than declarative foreign keys.
 - The replica set has a single node (no high availability).
-- The dev server is not yet switched to auth.
 - No multi-currency.
 
 **How did you test it?**
 - 104 database tests
 - 223 API checks over 3 suites
 - 66 headless-browser checks
-- 20 authentication checks
+- 21 authentication checks
 
 The tests found 7 real defects, all fixed, for example a PHP array with gaps in its keys that BSON encoded as an object inside `$in`.

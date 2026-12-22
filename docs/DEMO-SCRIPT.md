@@ -4,7 +4,7 @@
 - Start MongoDB with `mongodb\start-server.ps1`.
 - Serve the app: Apache, or `php -S 127.0.0.1:8090 -t public dev/router.php`.
 - Have the demo data loaded: `php database/install.php --demo`.
-- Open a mongosh window on `enterprisehub`.
+- Open a mongosh window on `enterprisehub` as the admin: `mongosh "<ehAdmin URI from %USERPROFILE%\mongodb\credentials.txt>"`.
 
 | # | Time | Show | Say / point out |
 |---|---|---|---|
@@ -22,7 +22,7 @@
 
 **Backup slides, if asked:**
 - ESR table: `docs/mongodb/03-performance-results.md` E9
-- auth hardening: `mongodb\security\verify-auth.ps1`, 20/20
+- auth hardening: `mongodb\security\verify-auth.ps1`, 21/21
 - tenant isolation: change `/api/...` IDs to another company's IDs and get 404
 
 **Ready-made mongosh snippets:**

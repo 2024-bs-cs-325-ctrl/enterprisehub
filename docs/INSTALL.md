@@ -51,7 +51,7 @@ php database/install.php --demo                # + the two demo companies (about
 php database/install.php --demo --scale=5      # bigger data set, as used for the performance tests
 ```
 
-The installer writes `app/Config/database.local.php`, which holds the URI, the database name and the mongodump path. This file is git-ignored. To run the scripts on their own instead, use `powershell -ExecutionPolicy Bypass -File mongodb\run-all.ps1`.
+If access control is already on, pass the admin login for the scripts and keep the app on its own login: `php database/install.php --uri="<ehAdmin URI>" --app-uri="<enterprisehub_app URI>" --backup-uri="<enterprisehub_backup URI>"`. Without `--app-uri`, the existing app login in `database.local.php` is kept. The installer writes `app/Config/database.local.php`, which holds the URI, the database name and the mongodump path. This file is git-ignored. To run the scripts on their own instead, use `powershell -ExecutionPolicy Bypass -File mongodb\run-all.ps1`.
 
 ## 4. Serve the application
 

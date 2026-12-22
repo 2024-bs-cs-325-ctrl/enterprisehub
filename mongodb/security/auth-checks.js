@@ -24,6 +24,7 @@ check('app user: insert', () => app.authprobe.insertOne({ a: 1 }).acknowledged);
 check('app user: find', () => app.authprobe.findOne({ a: 1 }).a === 1);
 check('app user: update', () => app.authprobe.updateOne({ a: 1 }, { $set: { a: 2 } }).modifiedCount === 1);
 check('app user: delete', () => app.authprobe.deleteOne({ a: 2 }).deletedCount === 1);
+check('app user: list collection names', () => app.runCommand({ listCollections: 1, nameOnly: true }).cursor.firstBatch.some((c) => c.name === 'authprobe'));   // same command as Database::collectionNames()
 check('app user: transaction', () => { const s = app.getMongo().startSession(); s.startTransaction(); s.getDatabase('enterprisehub').authprobe.insertOne({ t: 1 }); s.commitTransaction(); return app.authprobe.countDocuments({ t: 1 }) === 1; });
 check('app user cannot drop a collection', () => denied(() => app.authprobe.drop()));
 check('app user cannot drop the database', () => denied(() => app.dropDatabase()));

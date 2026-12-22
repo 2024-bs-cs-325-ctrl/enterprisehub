@@ -5,7 +5,7 @@
 | Threat | Control |
 |---|---|
 | Anyone on the machine connects to MongoDB with no password | `--keyFile` (replica-set keyfile) turns on access control: every client must authenticate (SCRAM-SHA-256). The server also binds to `127.0.0.1` only. |
-| A bug or injection in the PHP app drops data or changes validators | The app connects as `enterprisehub_app` with the custom role **`ehApp`**, which allows only `find / insert / update / remove` on the `enterprisehub` database. It has no `dropCollection`, `dropDatabase`, `collMod`, `createIndex`, `createUser`, other databases, or server commands. |
+| A bug or injection in the PHP app drops data or changes validators | The app connects as `enterprisehub_app` with the custom role **`ehApp`**, which allows only `find / insert / update / remove` (plus `listCollections`) on the `enterprisehub` database. It has no `dropCollection`, `dropDatabase`, `collMod`, `createIndex`, `createUser`, other databases, or server commands. |
 | The backup feature needs wide read rights | The built-in `backup` role can read **every** database, so it belongs to a separate user, `enterprisehub_backup`, which is used only by `mongodump` (config key `backup_uri`). |
 | Schema changes (validators, indexes, views) | Done as `ehAdmin` (root) from the scripts 01/02; never from the application. |
 | Credentials leaking through the repository | Passwords are read from environment variables by `09_security.js`; connection strings live only in `app/Config/database.local.php`, which is git-ignored. |
@@ -18,16 +18,16 @@
 | `mongodb/09_security.js` | Creates `ehAdmin` (through the localhost exception), the `ehApp` role, `enterprisehub_app` and `enterprisehub_backup`. Safe to re-run. |
 | `mongodb/security/new-keyfile.ps1` | Generates the keyfile (756 random bytes, base64) and restricts it to the current user (`icacls`). |
 | `mongodb/security/verify-auth.ps1` | Starts a **temporary** mongod (port 27018, empty data directory, `--keyFile`), runs `09_security.js`, then runs `auth-checks.js`. Everything is removed afterwards. |
-| `mongodb/security/auth-checks.js` | 20 checks of what each identity can and cannot do. |
+| `mongodb/security/auth-checks.js` | 21 checks of what each identity can and cannot do. |
 | `app/Services/Platform/BackupService.php` | Uses `database.backup_uri` for mongodump when it is set. |
 
 ## 3. Verification result (2026-12-22)
 
-`powershell -ExecutionPolicy Bypass -File mongodb\security\verify-auth.ps1` → **20 passed, 0 failed**:
+`powershell -ExecutionPolicy Bypass -File mongodb\security\verify-auth.ps1` → **21 passed, 0 failed**:
 
 * An anonymous client cannot read or write, and a wrong password is rejected.
 * The admin can create collections.
-* The app user can insert, find, update, delete and run a multi-document transaction.
+* The app user can insert, find, update, delete, list collection names and run a multi-document transaction. Listing collection names (`listCollections`) was added after a review found that company deletion and the per-company backup export call it.
 * The app user **cannot**:
   * drop a collection or the database
   * run `collMod` (change validators)
@@ -41,7 +41,21 @@ The first run found a real weakness: giving the app user the built-in `backup` r
 
 ## 4. Switching the development server to authenticated mode
 
-The scripts were verified on the temporary instance. The main instance (27017) is switched over by hand, so that the running demo is never broken by accident:
+**Status: done on 2026-12-22.** The development server (27017) runs with `keyFile` access control:
+- anonymous access is denied
+- the app connects as `enterprisehub_app`
+- backups connect as `enterprisehub_backup`
+- every suite passes against it: 104 DB, 55 + 73 + 95 API, 66 browser
+
+The generated passwords are stored only in `%USERPROFILE%\mongodb\credentials.txt` (readable by its owner only) and in the git-ignored `database.local.php`. Backups of the previous settings: `mongod.cfg.bak-before-auth` and `database.local.php.bak-before-auth` in `%USERPROFILE%\mongodb`.
+
+Since then, run the mongosh scripts as the admin:
+- `$env:EH_MONGO_URI = '<ehAdmin URI from credentials.txt>'; powershell -File mongodb\run-all.ps1`
+- or `mongosh "<ehAdmin URI>" mongodb\08_tests.js`
+
+`start-server.ps1` works unchanged; it probes the replica set with `db.hello()`, which needs no login.
+
+The steps used (to repeat on another machine):
 
 ```powershell
 # 1. keyfile

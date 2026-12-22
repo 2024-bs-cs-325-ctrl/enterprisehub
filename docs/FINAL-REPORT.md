@@ -108,7 +108,7 @@ We also reported the cases where an index **did not** pay off: E6, where the que
   * SCRAM authentication with a keyfile
   * a least-privilege app role (`ehApp`: CRUD on one database only, so it cannot drop collections, change validators or create users)
   * a separate backup user
-  * verified with 20/20 checks on a temporary authenticated instance
+  * verified with 21/21 checks on a temporary authenticated instance; the development server runs with authentication on
 
 Details: [mongodb/07-security-hardening.md](mongodb/07-security-hardening.md).
 
@@ -121,7 +121,7 @@ Details: [mongodb/07-security-hardening.md](mongodb/07-security-hardening.md).
 | Platform API | 73/73 |
 | ERP API (phases 6–11) | 95/95 |
 | Browser UI in headless Chrome | 66/66 |
-| MongoDB authentication | 20/20 |
+| MongoDB authentication | 21/21 |
 
 The ERP suite also checks accounting invariants after every run:
 - the trial balance balances
@@ -134,7 +134,6 @@ The tests found 7 real defects, all fixed ([TESTING.md](TESTING.md)).
 
 * Referential integrity lives in application code, not the database (see §3).
 * Single-node replica set: no high availability yet. The next step is three members, then sharding on `tenantId`.
-* The development server still runs without authentication. Switching over takes 4 documented steps.
 * Not done: multi-currency, bank reconciliation, e-mail delivery (notifications are in-app only).
 
 ## 8. Deliverables index

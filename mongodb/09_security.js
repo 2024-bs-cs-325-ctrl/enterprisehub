@@ -41,7 +41,9 @@ if (!db.runCommand({ connectionStatus: 1 }).authInfo.authenticatedUsers.length) 
 // 2) least-privilege role for the application
 const actions = ['find', 'insert', 'update', 'remove'];
 const privileges = [
-    { resource: { db: DB, collection: '' }, actions },              // every collection of the application database
+    // every collection of the application database; listCollections lets the app enumerate
+    // collection names (company deletion, per-company backup export)
+    { resource: { db: DB, collection: '' }, actions: [...actions, 'listCollections'] },
     { resource: { db: DB, collection: 'system.views' }, actions: ['find'] },   // read view definitions (vw_*)
 ];
 const target = db.getSiblingDB(DB);

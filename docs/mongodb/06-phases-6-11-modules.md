@@ -120,7 +120,7 @@ Each module has a JSON API (`app/Controllers/Api/Erp/*`), business services (`ap
 | `tests/api/erp_test.php`: workflows in a freshly registered company that is deleted afterwards (company admin, HR, leave, payroll, inventory, sales, procurement, finance, reports, notifications, isolation, CSRF, injection) | **95 / 95** |
 | Ledger invariants after the workflows: trial balance balances, balance sheet balances, Inventory GL = Σ qty × avg cost | included above |
 | `tests/browser/ui_smoke.js`: every page and 16 "New …" dialogs in headless Chrome; fails on JS exceptions, console or CSP errors, HTTP ≥ 400 or a rendered error | **66 / 66** |
-| `mongodb/security/verify-auth.ps1` | **20 / 20** |
+| `mongodb/security/verify-auth.ps1` | **21 / 21** |
 | Regression: `platform_test.php` 73/73, `auth_tenancy_test.php` 55/55, `mongodb/08_tests.js` 104/104 | all pass |
 
 **Bugs found by these tests and fixed:**

@@ -2,7 +2,7 @@
 # Writes %USERPROFILE%\mongodb\keyfile (756 random bytes, base64) unless it exists.
 # Then add to mongod.cfg:   security:
 #                             keyFile: C:/Users/<you>/mongodb/keyfile
-# and restart mongod. See docs/mongodb/06-security.md for the full switch-over.
+# and restart mongod. See docs/mongodb/07-security-hardening.md for the full switch-over.
 $ErrorActionPreference = 'Stop'
 $path = if ($args.Count -gt 0) { $args[0] } else { Join-Path $env:USERPROFILE 'mongodb\keyfile' }
 if (Test-Path $path) { Write-Host "Keyfile already exists: $path"; exit 0 }

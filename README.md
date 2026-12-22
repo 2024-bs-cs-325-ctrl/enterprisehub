@@ -49,4 +49,4 @@ Open http://127.0.0.1:8090 and log in with company code `nimbus`, `admin@nimbus.
 | Platform API | 73/73 |
 | ERP API | 95/95 |
 | Browser UI | 66/66 |
-| MongoDB authentication | 20/20 |
+| MongoDB authentication | 21/21 |

@@ -6,9 +6,11 @@
 #   powershell -ExecutionPolicy Bypass -File mongodb\run-all.ps1 -Only tests
 #
 # mongosh is taken from PATH, $env:EH_MONGOSH, or %USERPROFILE%\mongodb\bin.
+# With access control on, connect as the admin: pass -Uri or set $env:EH_MONGO_URI to
+#   mongodb://ehAdmin:<pwd>@127.0.0.1:27017/enterprisehub?replicaSet=rs0&authSource=admin
 # =============================================================================
 param(
-    [string]$Uri = "mongodb://127.0.0.1:27017/?replicaSet=rs0",
+    [string]$Uri = $(if ($env:EH_MONGO_URI) { $env:EH_MONGO_URI } else { "mongodb://127.0.0.1:27017/?replicaSet=rs0" }),
     [double]$Scale = 1,
     [ValidateSet("all", "setup", "demo", "tests")] [string]$Only = "all"
 )
